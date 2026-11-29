@@ -3,10 +3,11 @@ set -euo pipefail
 
 usage() {
   cat <<'EOF'
-Usage: PLAY.sh [--precompile] <title folder or executable> [victory options]
+Usage: PLAY.sh [--precompile | --precompile-all] <title folder or executable> [victory options]
 
 Runs Broadside-RT under Proton using umu-run. With --precompile it translates
-shaders without starting the title or building graphics pipelines.
+shaders. With --precompile-all it also builds every known host pipeline.
+Both modes keep the title closed.
 
 D3DCOMPILER_47    Path to a 64-bit Microsoft d3dcompiler_47.dll, version 10.x
 VICTORY_EXE       Path to victory.exe (defaults to the file next to PLAY.sh)
@@ -25,6 +26,11 @@ precompile_options=()
 case ${1:-} in
   -h|--help) usage; exit 0 ;;
   --precompile) action=precompile; precompile_options=(--shaders-only); shift ;;
+  --precompile-all)
+    action=precompile
+    precompile_options=(--every-pipeline --set VICTORY_WARM_LIBRARY=1)
+    shift
+    ;;
 esac
 if (( $# == 0 )); then usage >&2; exit 2; fi
 
@@ -98,6 +104,9 @@ install_if_changed "$compiler" "$runner/d3dcompiler_47.dll"
 
 export WINEPREFIX __GL_SHADER_DISK_CACHE_PATH VKD3D_SHADER_CACHE_PATH
 export WINEDLLOVERRIDES="${WINEDLLOVERRIDES:+$WINEDLLOVERRIDES;}d3dcompiler_47=n"
+# Warm-up children reopen the executable by its Windows path. Keep the same
+# Z: path in play and precompile, even if Proton remaps its optional S: drive.
+export PROTON_SET_GAME_DRIVE=0
 export NO_COLOR=1
 export __GL_SHADER_DISK_CACHE=${__GL_SHADER_DISK_CACHE:-1}
 export __GL_SHADER_DISK_CACHE_SIZE=${__GL_SHADER_DISK_CACHE_SIZE:-4294967295}
@@ -105,6 +114,7 @@ mkdir -p -- "$WINEPREFIX" "$__GL_SHADER_DISK_CACHE_PATH" "$VKD3D_SHADER_CACHE_PA
 
 if (( $# == 0 )); then
   set -- --res 1080to1440 --dlss off --no-framegen-ready --fps 30 --set VICTORY_FULLSCREEN=1
+  if [[ ${precompile_options[0]:-} == --every-pipeline ]]; then set -- "$@" --jobs 2; fi
 fi
 cd -- "$state"
 exec umu-run "$runner/victory.exe" "$action" "Z:${title//\//\\}" "${precompile_options[@]}" \

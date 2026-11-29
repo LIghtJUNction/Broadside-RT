@@ -40,12 +40,21 @@ The launcher checks its architecture and version and keeps a local copy.
 ```sh
 D3DCOMPILER_47=/path/to/sdk/d3dcompiler_47.dll ./PLAY.sh /path/to/dump
 ./PLAY.sh --precompile /path/to/dump
+./PLAY.sh --precompile-all /path/to/dump
 ```
 
 Put `victory.exe` beside `PLAY.sh`, or set `VICTORY_EXE` to your build output.
 The default preset renders internally at 1080p and caps output at 30 FPS.
 Arguments after the dump path replace that preset. `--precompile` translates
-shaders. Driver pipeline caches fill as the title runs.
+shaders. `--precompile-all` also attempts every known graphics and compute
+pipeline and builds the startup pipeline library. The default full warm-up
+uses two workers. With custom options, pass `--jobs 2` to keep that limit
+and use the same rendering settings as the next play session.
+
+Graphics pipelines are recorded when the title creates them. Play records
+new ones for the next warm-up. Read the final summary for pipelines the driver
+refused or whose translation is missing. The warm-up keeps completed work
+if interrupted.
 
 The prefix, the staged compiler and runtime, and the driver caches live in
 `$XDG_DATA_HOME/broadside-rt` (`~/.local/share/broadside-rt` by default).

@@ -1559,7 +1559,7 @@ pub(crate) struct Precompile {
     /// executable may be named by its folder here too.
     #[command(flatten)]
     pub(crate) play: Play,
-    /// Translation threads (default: every logical core).
+    /// Limit parallel workers across shader translation and pipeline warm-up.
     #[arg(long)]
     pub(crate) jobs: Option<usize>,
     /// Every file of the title's folder read for shaders, as `victory

@@ -852,7 +852,7 @@ pub(crate) fn steps(roots: Vec<PathBuf>, jobs: Option<usize>, deep: bool, every:
     // Ctrl+C stays a stop: the processes `warm` starts are in this console
     // and end at it too, which `warm` tells from a crash (none of their
     // pipelines is named bad for it).
-    let ended = if shaders_only { Ended::Whole } else { pipelines(every, &shaders.computes)? };
+    let ended = if shaders_only { Ended::Whole } else { pipelines(every, &shaders.computes, jobs)? };
     if ended == Ended::Stopped {
         return Ok(ended);
     }
@@ -866,7 +866,7 @@ pub(crate) fn steps(roots: Vec<PathBuf>, jobs: Option<usize>, deep: bool, every:
 /// those a run makes while it loads, and the slow ones, stored in the library
 /// the runs start with. How far it came.
 #[cfg(windows)]
-fn pipelines(every: bool, computes: &HashSet<String>) -> Result<Ended> {
+fn pipelines(every: bool, computes: &HashSet<String>, jobs: Option<usize>) -> Result<Ended> {
     let dir = warm::folder()?;
     // Below shader model 6.6 the host refuses every pipeline, and each would
     // still go into the done list: none is made then.
@@ -897,7 +897,7 @@ fn pipelines(every: bool, computes: &HashSet<String>) -> Result<Ended> {
         d
     });
     let which = asked.as_ref().map_or(warm::Which::Every, warm::Which::Keys);
-    let made = warm::run(None, None, false, which, None)?;
+    let made = warm::run(jobs, None, false, which, None)?;
     println!(
         "Pipelines: {} made, {} made before, {} have no host pipeline, {} {}, {}.",
         grouped(made.made as u64),
@@ -917,7 +917,7 @@ fn pipelines(every: bool, computes: &HashSet<String>) -> Result<Ended> {
     if made.stopped {
         return Ok(Ended::Stopped);
     }
-    let (stored, asked) = warm::into_library(None, computes)?;
+    let (stored, asked) = warm::into_library(jobs, computes)?;
     println!("Library: {} of {} stored.", grouped(stored as u64), grouped(asked as u64));
     // what `--every-pipeline` would add
     let more = made.known.saturating_sub(made.asked);
