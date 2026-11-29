@@ -14,6 +14,7 @@ VICTORY_EXE       Path to victory.exe (defaults to the file next to PLAY.sh)
 PROTONPATH        Proton installation (defaults to Steam's Proton Experimental)
 WINEPREFIX        Optional override for the dedicated Proton prefix
 BROADSIDE_STATE_DIR  Directory for the launcher, caches and default prefix
+__GL_SHADER_DISK_CACHE_SIZE  NVIDIA disk cache limit in bytes (default: 16 GiB)
 
 If supplied, victory options replace the default 1080p/30 FPS preset.
 EOF
@@ -109,7 +110,7 @@ export WINEDLLOVERRIDES="${WINEDLLOVERRIDES:+$WINEDLLOVERRIDES;}d3dcompiler_47=n
 export PROTON_SET_GAME_DRIVE=0
 export NO_COLOR=1
 export __GL_SHADER_DISK_CACHE=${__GL_SHADER_DISK_CACHE:-1}
-export __GL_SHADER_DISK_CACHE_SIZE=${__GL_SHADER_DISK_CACHE_SIZE:-4294967295}
+export __GL_SHADER_DISK_CACHE_SIZE=${__GL_SHADER_DISK_CACHE_SIZE:-17179869184}
 mkdir -p -- "$WINEPREFIX" "$__GL_SHADER_DISK_CACHE_PATH" "$VKD3D_SHADER_CACHE_PATH"
 
 if (( $# == 0 )); then

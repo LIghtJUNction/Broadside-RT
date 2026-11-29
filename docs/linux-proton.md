@@ -59,6 +59,9 @@ if interrupted.
 
 The prefix, the staged compiler and runtime, and the driver caches live in
 `$XDG_DATA_HOME/broadside-rt` (`~/.local/share/broadside-rt` by default).
+The dedicated NVIDIA cache has a 16 GiB limit so large precompile batches
+can keep their compiled shaders. `__GL_SHADER_DISK_CACHE_SIZE` overrides the
+limit in bytes. Use the same limit for precompile and play.
 To reuse a prefix with an existing save, set `WINEPREFIX` to its path.
 Set `PROTONPATH` if Proton is installed outside Steam's default location.
 The console emits plain text, and logs are in the prefix under
