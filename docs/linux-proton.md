@@ -39,18 +39,18 @@ The launcher checks its architecture and version and keeps a local copy.
 
 ```sh
 D3DCOMPILER_47=/path/to/sdk/d3dcompiler_47.dll ./PLAY.sh /path/to/dump
-./PLAY.sh --precompile /path/to/dump
-./PLAY.sh --precompile-all /path/to/dump
+./PRECOMPILE.sh /path/to/dump
+./PRECOMPILE.sh --shaders-only /path/to/dump
 ```
 
 Put `victory.exe` beside `PLAY.sh`, or set `VICTORY_EXE` to your build output.
 The default preset renders internally at 1080p and caps output at 30 FPS.
-Arguments after the dump path replace that preset. `--precompile` translates
-shaders. `--precompile-all` also attempts every known graphics and compute
-pipeline and builds the startup pipeline library. The default full warm-up
-uses two workers and retries previously failed pipelines. With custom
-options, pass `--jobs 2` to keep that limit and use the same rendering
-settings as the next play session.
+Arguments after the dump path replace that preset. `PRECOMPILE.sh` runs
+`PLAY.sh --precompile-all` to translate shaders, attempt every known graphics
+and compute pipeline, and build the startup pipeline library. It uses four
+workers by default and retries previously failed pipelines. Pass `--jobs N`
+after the dump path to override the worker count. Use the same rendering
+settings as the next play session when passing custom options.
 
 Graphics pipelines are recorded when the title creates them. Play records
 new ones for the next warm-up. Read the final summary for pipelines the driver

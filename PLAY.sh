@@ -8,6 +8,7 @@ Usage: PLAY.sh [--precompile | --precompile-all] <title folder or executable> [v
 Runs Broadside-RT under Proton using umu-run. With --precompile it translates
 shaders. With --precompile-all it also attempts every known host pipeline.
 Both modes keep the title closed.
+Full warm-up uses 4 workers unless --jobs is supplied.
 
 D3DCOMPILER_47    Path to a 64-bit Microsoft d3dcompiler_47.dll, version 10.x
 VICTORY_EXE       Path to victory.exe (defaults to the file next to PLAY.sh)
@@ -115,7 +116,15 @@ mkdir -p -- "$WINEPREFIX" "$__GL_SHADER_DISK_CACHE_PATH" "$VKD3D_SHADER_CACHE_PA
 
 if (( $# == 0 )); then
   set -- --res 1080to1440 --dlss off --no-framegen-ready --fps 30 --set VICTORY_FULLSCREEN=1
-  if [[ ${precompile_options[0]:-} == --every-pipeline ]]; then set -- "$@" --jobs 2; fi
+fi
+if [[ ${precompile_options[0]:-} == --every-pipeline ]]; then
+  worker_options=(--jobs 4)
+  for option in "$@"; do
+    case $option in
+      --jobs|--jobs=*) worker_options=(); break ;;
+    esac
+  done
+  precompile_options+=("${worker_options[@]}")
 fi
 cd -- "$state"
 exec umu-run "$runner/victory.exe" "$action" "Z:${title//\//\\}" "${precompile_options[@]}" \
