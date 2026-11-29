@@ -1159,6 +1159,21 @@ impl Layout {
             return Ok(());
         }
         let linear = self.desc.swizzle == Swizzle::LINEAR;
+        if linear && row_pitch == bytes && m.pitch as usize * n == bytes {
+            // Dense rows have no padding to preserve. A mip chain can still
+            // separate depth slices on the tiled side, so join them only when
+            // both layouts place each slice immediately after the previous one.
+            let base = (u64::from(first) * self.slice_size + m.offset) as usize;
+            if depth > 1 && self.slice_size == slice_bytes as u64 && depth_pitch == slice_bytes {
+                copy_run::<DETILE>(src, dst, base, 0, need);
+            } else {
+                for z in 0..depth as usize {
+                    let tiled = base + z * self.slice_size as usize;
+                    copy_run::<DETILE>(src, dst, tiled, z * depth_pitch, slice_bytes);
+                }
+            }
+            return Ok(());
+        }
         // The row and depth contribute one common base to every column, so
         // the same contiguous runs repeat on every row, including mip tails.
         let mut runs = Vec::new();
@@ -1767,6 +1782,47 @@ mod tests {
             ]
         );
         assert_eq!((l.first_tail_mip, l.size, l.alignment), (5, 6400, 256));
+    }
+
+    #[test]
+    fn dense_linear_copies_preserve_mip_and_depth_padding() {
+        for (dimension, depth, mips, depth_pad, slice) in [
+            (Dimension::Tex2d, 2, 3, 0, 1),
+            (Dimension::Tex3d, 3, 1, 0, 0),
+            (Dimension::Tex3d, 3, 2, 0, 0),
+            (Dimension::Tex3d, 3, 1, 17, 0),
+        ] {
+            let layout = Layout::new(&Desc {
+                dimension,
+                depth,
+                ..desc(128, 5, mips, 4, Swizzle::LINEAR)
+            })
+            .unwrap();
+            let m = layout.mips[0];
+            let row = m.width as usize * 4;
+            let span = row * m.height as usize;
+            let plane = span + depth_pad;
+            let len = (m.depth as usize - 1) * plane + span;
+            let input: Vec<_> = (0..len).map(|i| (i ^ (i >> 8)) as u8).collect();
+            let mut expected = vec![0xC7; layout.size as usize];
+            let mut restored = vec![0x39; len];
+            for z in 0..m.depth {
+                for y in 0..m.height {
+                    for x in 0..m.width {
+                        let tiled = layout.offset(0, x, y, slice + z).unwrap() as usize;
+                        let linear = z as usize * plane + y as usize * row + x as usize * 4;
+                        expected[tiled..tiled + 4].copy_from_slice(&input[linear..linear + 4]);
+                        restored[linear..linear + 4].copy_from_slice(&input[linear..linear + 4]);
+                    }
+                }
+            }
+            let mut actual = vec![0xC7; expected.len()];
+            layout.tile(&mut actual, 0, slice, &input, row, plane).unwrap();
+            assert_eq!(actual, expected);
+            let mut output = vec![0x39; len];
+            layout.detile(&actual, 0, slice, &mut output, row, plane).unwrap();
+            assert_eq!(output, restored);
+        }
     }
 
     #[test]
