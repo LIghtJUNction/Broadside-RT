@@ -15,8 +15,12 @@ Based on VIctory-NVIDIA (https://github.com/trustno1-coder/VIctory-NVIDIA), GPL-
 
 ![PLAY.cmd, the launcher: resolution, window, console, DLSS, frame generation, Reflex, HDR10, frame cap, wide interface and speed on one screen](https://github.com/Kemerd/Broadside-RT/releases/download/rt-test-7/launcher.png)
 
-**Download:** [latest test build](https://github.com/Kemerd/Broadside-RT/releases) (`victory.exe`, `victory-win10.exe`, `PLAY.cmd`, `LaunchAMD.bat` and `PRECOMPILE.cmd`).
-Put them next to your own `random_xbox_game.exe` and double-click `PLAY.cmd`, or `LaunchAMD.bat` on an AMD or Intel card.
+**Recommended download:** [Test 11](https://github.com/Kemerd/Broadside-RT/releases/tag/rt-test-11).
+Put its executables and `PLAY.cmd` next to your own title executable and run `PLAY.cmd`.
+
+Upstream marks [Test 12](https://github.com/Kemerd/Broadside-RT/releases/tag/rt-test-12) as experimental.
+It can show a white screen while sound and input still work. An out-of-memory crash on an 8 GB AMD card is under investigation.
+The launcher options below describe the source checkout, including changes made after Test 11.
 
 | RTX 5090, 2560x1440, DLSS Quality, open world, no frame generation | official settings | this fork (fast) |
 |---|---|---|
