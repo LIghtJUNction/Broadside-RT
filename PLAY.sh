@@ -6,7 +6,7 @@ usage() {
 Usage: PLAY.sh [--precompile | --precompile-all] <title folder or executable> [victory options]
 
 Runs Broadside-RT under Proton using umu-run. With --precompile it translates
-shaders. With --precompile-all it also builds every known host pipeline.
+shaders. With --precompile-all it also attempts every known host pipeline.
 Both modes keep the title closed.
 
 D3DCOMPILER_47    Path to a 64-bit Microsoft d3dcompiler_47.dll, version 10.x
@@ -28,7 +28,7 @@ case ${1:-} in
   --precompile) action=precompile; precompile_options=(--shaders-only); shift ;;
   --precompile-all)
     action=precompile
-    precompile_options=(--every-pipeline --set VICTORY_WARM_LIBRARY=1)
+    precompile_options=(--every-pipeline --set VICTORY_WARM_LIBRARY=1 --set VICTORY_WARM_BAD=0)
     shift
     ;;
 esac

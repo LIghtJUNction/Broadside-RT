@@ -48,8 +48,9 @@ The default preset renders internally at 1080p and caps output at 30 FPS.
 Arguments after the dump path replace that preset. `--precompile` translates
 shaders. `--precompile-all` also attempts every known graphics and compute
 pipeline and builds the startup pipeline library. The default full warm-up
-uses two workers. With custom options, pass `--jobs 2` to keep that limit
-and use the same rendering settings as the next play session.
+uses two workers and retries previously failed pipelines. With custom
+options, pass `--jobs 2` to keep that limit and use the same rendering
+settings as the next play session.
 
 Graphics pipelines are recorded when the title creates them. Play records
 new ones for the next warm-up. Read the final summary for pipelines the driver
