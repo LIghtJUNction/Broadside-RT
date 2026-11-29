@@ -54,6 +54,11 @@ Set `PROTONPATH` if Proton is installed outside Steam's default location.
 The console emits plain text, and logs are in the prefix under
 `drive_c/users/steamuser/AppData/Local/victory/logs`.
 
+The launcher enables `VICTORY_RETRY_PATCHED_INSN`. If an illegal-instruction
+exception arrives after another thread has already replaced that instruction,
+the handler resumes at the recorded replacement. It checks the address and
+bytes before retrying.
+
 ### Recording memory during a systemd user service
 
 While the service is active, run the sampler from a separate terminal outside

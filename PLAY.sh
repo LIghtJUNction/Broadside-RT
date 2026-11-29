@@ -107,4 +107,5 @@ if (( $# == 0 )); then
   set -- --res 1080to1440 --dlss off --no-framegen-ready --fps 30 --set VICTORY_FULLSCREEN=1
 fi
 cd -- "$state"
-exec umu-run "$runner/victory.exe" "$action" "Z:${title//\//\\}" "${precompile_options[@]}" "$@"
+exec umu-run "$runner/victory.exe" "$action" "Z:${title//\//\\}" "${precompile_options[@]}" \
+  --set VICTORY_RETRY_PATCHED_INSN=1 "$@"
