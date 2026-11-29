@@ -173,7 +173,13 @@ level, unpacked, copies by mode) and traced (dispatches and draws a frame
 that walk the structures), and the calls' time in the library and in ours.
 `VICTORY_BVH_STATS=1` adds the card's time per kind of call and for the
 dispatches that walk the structures (`trace`), and the geometry counts;
-`VICTORY_RT_TRACE=1` logs the first calls of each kind whole.
+`VICTORY_RT_TRACE=1` logs the first calls of each kind whole. Each program
+on the trace line ends with its direct dispatches and their threads
+(`[1.0 direct of N threads]`, a range with its mean when the size varies,
+or `[indirect]`), and our time on the title's threads is split by hook.
+`VICTORY_PROGRAM_STATS=1` does the same for every compute dispatch, and for
+the draws by run into one set of targets, in a line of its own every ten
+seconds (`card time by program`; see `crates/victory-gpu/src/host/program_stamps.rs`).
 
 ### The runs it was measured in
 
@@ -738,6 +744,42 @@ list had not run when it was read; `no copy at the build` a top level whose
 records had no place on the card when its pass was recorded (a veto was built
 instead, counted as `no copy`). A card-built slot assists a walk (the
 `hardware (bound)` label) only once its verdict said whole.
+
+### Unchanged updates (`VICTORY_RT_UNCHANGED_UPDATES=1`, off)
+
+Most bottom levels the title builds a frame are updates, and each update read
+and checked its whole index stream on the CPU at the builder's call, then asked
+the driver for sizes it had already given for the structure it updates. With
+the switch on (read once, `rt.rs` `mirror::made`), an update of ours of the
+same shape and flags (`bottom_how` says `Update`) is planned from the check of
+the build it follows, and takes that build's sizes:
+
+- The check is kept per geometry with the title address it read, the range it
+  read (the stream whole, or the plain indices), what it found, the frame, and
+  the write-watch asking taken just BEFORE the read (`Entry::checked`; a number
+  `watch::writes` returned is already allocated, so every write after the read
+  is noted above it). It is
+  reused only when the description names the same address, format, counts, flip
+  and vertex count, no page of that range was found written by an asking after
+  the one kept (`untouched_since`; the answer has to be of a later asking, and
+  a page found by the kept asking itself was written before the read), no submission not
+  yet copied back has declared shader writes there (`Shadow::writes_pending_in`),
+  and no shader write landed there in a frame since (`watch::landed_lately`).
+- Never for an address the card's verdict marked (`decode::marked`: its next
+  build is held back until its own verdict is read), never for a geometry whose
+  positions are decoded, and never when the memory is not write-watched (no
+  asking kept).
+- The card's decode pass is still recorded for every update and its verdict
+  still read: it is the backstop for bytes that change after the call. With the
+  journal answering from a submission's one asking (`watch::ask_ahead`), a title
+  write after that asking is not yet in it, as for every host copy's refresh;
+  the window is the one the decode paragraph above already names.
+- The sizes are the ones DXR gave the structure updated (`Entry::sizes`):
+  `Signature::same` already demands every input they depend on.
+
+The stats line's decode clause gains `kept checks N, kept size answers M`
+(geometries and updates a frame). With the switch off nothing is kept or read
+differently. The effect on the title's threads is not measured yet.
 
 ### Which addresses are missing (`VICTORY_RT_MISSING_TRACE=1`, off)
 
