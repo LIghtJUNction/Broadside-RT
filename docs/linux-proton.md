@@ -32,17 +32,26 @@ The program is then at
 
 ## Running
 
-Use your own dump. Change the three paths to yours:
+`PLAY.sh` runs under Proton Experimental with `umu-run`. Supply the x64
+`d3dcompiler_47.dll` from the Windows 10 or later SDK. That compiler builds
+the helper shaders for indirect draws that Wine's compiler refuses.
+The launcher checks its architecture and version and keeps a local copy.
 
 ```sh
-env GAMEID=umu-default \
-    WINEPREFIX="$HOME/Games/victory-prefix" \
-    PROTONPATH="$HOME/.local/share/Steam/steamapps/common/Proton - Experimental" \
-    umu-run /path/to/victory.exe \
-    play /path/to/dump/game_scarlett_master.exe --dlss off --no-framegen-ready
+D3DCOMPILER_47=/path/to/sdk/d3dcompiler_47.dll ./PLAY.sh /path/to/dump
+./PLAY.sh --precompile /path/to/dump
 ```
 
-Logs are in the prefix, under
+Put `victory.exe` beside `PLAY.sh`, or set `VICTORY_EXE` to your build output.
+The default preset renders internally at 1080p and caps output at 30 FPS.
+Arguments after the dump path replace that preset. `--precompile` translates
+shaders. Driver pipeline caches fill as the title runs.
+
+The prefix, the staged compiler and runtime, and the driver caches live in
+`$XDG_DATA_HOME/broadside-rt` (`~/.local/share/broadside-rt` by default).
+To reuse a prefix with an existing save, set `WINEPREFIX` to its path.
+Set `PROTONPATH` if Proton is installed outside Steam's default location.
+The console emits plain text, and logs are in the prefix under
 `drive_c/users/steamuser/AppData/Local/victory/logs`.
 
 ### Recording memory during a systemd user service
