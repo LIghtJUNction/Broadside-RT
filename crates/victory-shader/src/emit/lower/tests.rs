@@ -92,7 +92,7 @@ fn half_meet_orders_a_128_thread_lds_region() {
         .iter()
         .position(|b| b.insts.iter().any(|i| i.name() == "s_cbranch_execz"))
         .unwrap();
-    let mut wide = std::collections::HashSet::new();
+    let mut wide = crate::structure::Set::default();
     wide.insert(branch);
     let st = structure::structure_wide(&p, &wide).unwrap();
     let res = resource::track(&p, &native.layout, native.stage, Some(&st)).unwrap();
@@ -1125,7 +1125,7 @@ fn divergent_broadcast_quad_read_is_guarded() {
         prims: vec![],
         mesh_stride: 0,
     };
-    let bad = std::collections::HashMap::new();
+    let bad = crate::structure::Map::default();
     let mut l = Lower::new(&parts, &bad, None);
     let ballot = "dx.op.waveActiveBallot";
 
@@ -1229,4 +1229,84 @@ fn a_compressed_export_is_unpacked_only_for_pieces() {
             "a program made from pieces, comp {comp}"
         );
     }
+}
+
+/// `s_lshl1_add_u32` to `s_lshl4_add_u32` followed by `s_addc_u32` (which reads SCC) lower.
+#[test]
+fn shift_and_add_carry_feeds_addc() {
+    for op in 0x2E..=0x31u32 {
+        lowers_valu(&[
+            0x8006_0100 | op << 23, // s_lshl<n>_add_u32 s6, s0, s1
+            0x8207_8080,            // s_addc_u32 s7, 0, 0
+            0x7E00_0207,            // v_mov_b32 v0, s7
+        ])
+        .unwrap_or_else(|e| panic!("op {op:#x}: {e}"));
+    }
+}
+
+/// `s_lshl1_add_u32` to `s_lshl4_add_u32` leave the carry out of the whole sum in SCC,
+/// which `s_addc_u32` adds to the high dword of an address.
+#[test]
+fn shift_and_add_leave_their_carry_in_scc() {
+    let mut body = Vec::new();
+    for op in 0x2E..=0x31u32 {
+        body.extend([
+            0x8006_0100 | op << 23, // s_lshl<n>_add_u32 s6, s0, s1
+            0x8207_8080,            // s_addc_u32 s7, 0, 0
+            0x7E00_0207,            // v_mov_b32 v0, s7
+            0xE070_0000,
+            0x8002_0000, // buffer_store_dword v0, off, s[8:11], 0
+        ]);
+    }
+    INSPECT_OFFSETS.set(Some(|m| {
+        let stored: Vec<_> = m.call_args("dx.op.rawBufferStore.i32").map(|a| a[4]).collect();
+        assert_eq!(stored.len(), 5, "one store each, and the one `lower_valu` ends with");
+        for (a, b) in [
+            (0, 0),
+            (1, 2),
+            (0x1000_0000, 0),
+            (0x2000_0000, 0),
+            (0x4000_0000, 0),
+            (0x8000_0000, 0),
+            (0x7FFF_FFFF, 1),
+            (0x7FFF_FFFF, 2),
+            (0x0FFF_FFFF, 15),
+            (0x0FFF_FFFF, 16),
+            (0, u32::MAX),
+            (1, u32::MAX),
+            (u32::MAX, u32::MAX),
+        ] {
+            for (shift, &carry) in (1..=4).zip(&stored) {
+                let sum = (u64::from(a) << shift) + u64::from(b);
+                assert_eq!(
+                    m.address_value(carry, &[a, b]),
+                    Some(u32::from(sum > u64::from(u32::MAX))),
+                    "({a:#x} << {shift}) + {b:#x}"
+                );
+            }
+        }
+    }));
+    lower_valu(&body).unwrap();
+    assert!(INSPECT_OFFSETS.get().is_none());
+}
+
+/// The group counter switch is read once per run; a test answers for its own
+/// thread alone and the answer goes back after it.
+#[test]
+fn the_thread_ticket_hook_answers_for_its_thread_and_restores() {
+    use super::{ticket_on, with_test_ticket};
+    let default = ticket_on();
+    assert!(default, "on unless VICTORY_THREAD_TICKET=0");
+    assert!(!with_test_ticket(false, ticket_on));
+    assert!(with_test_ticket(true, ticket_on));
+    // nested: the inner answer, then the outer again
+    with_test_ticket(false, || {
+        assert!(with_test_ticket(true, ticket_on));
+        assert!(!ticket_on());
+    });
+    assert_eq!(ticket_on(), default);
+    // another thread does not see this one's answer
+    with_test_ticket(false, || {
+        assert!(std::thread::spawn(ticket_on).join().expect("thread"));
+    });
 }

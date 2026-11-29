@@ -1,10 +1,8 @@
 # Broadside-RT
 
-> **For developers only. No copyrighted material.**
-> Broadside-RT is a research and development tool for studying how Xbox Series binaries run on a PC with an NVIDIA RTX
-> card. This repository holds **no game files, game code, assets, keys or dumps**, and none are provided or linked.
-> Use it only with builds you made yourself or are legally entitled to run. It is not affiliated with or endorsed by
-> Microsoft, NVIDIA or any publisher.
+> **A developer tool.** Broadside-RT is for developers who want to run and test Xbox Series builds they built or
+> dumped themselves, on their own PC. **No game files are included**: no game code, assets, keys or dumps, and none
+> are provided or linked. It is not affiliated with or endorsed by Microsoft, NVIDIA or any publisher.
 >
 > **No titles, anywhere.** No file, commit message, issue or pull request in this project may name a copyrighted
 > title, its publisher, its characters or its places. Contributions that do are not accepted. See
@@ -13,8 +11,7 @@
 The best performing NVIDIA native Xbox Series builds with ray-tracing, ray-reconstruction, 32:9 ultrawide, Nvidia
 Reflex, HDR10, DLSS, frame generation up to 6x, a one-click launcher, and real crash reports.
 
-Based on [VIctory-NVIDIA](https://github.com/trustno1-coder/VIctory-NVIDIA), GPL-3.0. A separate project, developed
-and released on its own.
+Based on VIctory-NVIDIA (https://github.com/trustno1-coder/VIctory-NVIDIA), GPL-3.0.
 
 ![PLAY.cmd, the launcher: resolution, window, console, DLSS, frame generation, Reflex, HDR10, frame cap, wide interface and speed on one screen](https://github.com/Kemerd/Broadside-RT/releases/download/rt-test-7/launcher.png)
 
@@ -245,7 +242,7 @@ Everything below is the upstream README.
 **The easy way: one file, nothing to build**
 
 1. Download `victory.exe` from the
-   [latest release](https://github.com/trustno1-coder/VIctory-NVIDIA/releases/latest).
+   [latest release](https://github.com/Kemerd/Broadside-RT/releases/latest).
 2. Put it into the folder of **your own dump** of the title's Xbox Series
    build v1.0.2.1, next to `game_scarlett_master.exe`.
 3. Double-click it. Windows may say the publisher is unknown (the file is not
@@ -377,6 +374,13 @@ In F1, **CONTROLS** selects Auto, Keyboard, Gamepad, or DualSense (Native). Save
   B cancels a pending assignment or returns to Settings.
 - **F3** shows the stats panel (frame rate, frame generation, draws, GPU and
   memory numbers).
+- **F1 > STAGE TIMES (MS)** (`VICTORY_STAGE_TIMES`: `1` compact, `2` full;
+  live) shows milliseconds a frame by stage in the top left corner, averaged
+  over half a second with the longest frame beside: the frame, the submitting
+  thread (in full with its largest parts, by the frame line's names), its wait
+  for the card, the card's busy time (in full by kind of list, a second late),
+  the list translating threads with THIN LISTS on, and ray tracing (emulated or
+  RTX cores; the card's trace and build times while those calls are stamped).
 - **Pads**: Xbox (XInput) pads, PlayStation 4 and 5 pads, and generic HID
   pads (DirectInput pads), such as the no-name USB pads sold as "PC
   Controller" or "USB Gamepad" (tested with a DragonRise "PC Controller",
@@ -428,8 +432,8 @@ Install [Rust](https://rustup.rs) and the
 with "Desktop development with C++", then in PowerShell:
 
 ```powershell
-git clone https://github.com/trustno1-coder/VIctory-NVIDIA
-cd VIctory-NVIDIA
+git clone https://github.com/Kemerd/Broadside-RT
+cd Broadside-RT
 .\Get-NVIDIA-DLSS.cmd
 powershell -ExecutionPolicy Bypass -File scripts\play-nvidia.ps1 -Exe 'D:\Games\MyDump\game_scarlett_master.exe'
 ```
@@ -603,6 +607,8 @@ speed, in the picture and in simply being able to play it:
 - **The F3 stats panel**, in every build: frame rate and frame time, frames
   shown with frame generation, draws, how busy the GPU and the submitting
   thread are, copies, RAM and VRAM. The menu switches it too.
+- **The stage times** (F1 > STAGE TIMES (MS)), in every build: milliseconds a
+  frame by stage in the top left corner, under the stats panel when it is on.
 - **Open water without dark blocks.** Two of the title's water light programs
   run on 32-lane cards only in a form that left whole tiles of the sea dark
   (around boats, along shores, under bridges) and cost about 15 ms of the
@@ -729,8 +735,8 @@ and later have this feature. GeForce GTX 10 series cards lack it even with the
 Agility SDK installed.
 
 ```powershell
-git clone https://github.com/trustno1-coder/VIctory-NVIDIA
-cd VIctory-NVIDIA
+git clone https://github.com/Kemerd/Broadside-RT
+cd Broadside-RT
 copy victory.example.toml victory.toml      # then set game_dir to your dump's folder, outside this one
 .\Get-NVIDIA-DLSS.cmd                        # once: NVIDIA's DLSS and frame generation files, about 70 MB
 .\Get-D3D12.cmd                              # once, Windows 10 only: Microsoft's newer Direct3D 12 runtime, about 22 MB
